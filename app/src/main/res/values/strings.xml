@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Widgets</string>
+    <string name="home_add">Poser %1$s sur l\'écran d\'accueil</string>
+    <string name="home_by_hand">Appuie longuement sur l\'écran d\'accueil pour poser ce widget</string>
+</resources>

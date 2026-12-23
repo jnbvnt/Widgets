@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stocks_portfolio_name">Mes actions</string>
+    <string name="stocks_news_name">Actus actions</string>
+    <string name="stocks_portfolio_about">Gains et pertes depuis le PRU, action par action</string>
+    <string name="stocks_news_about">Les dernières actus de tes actions</string>
+</resources>

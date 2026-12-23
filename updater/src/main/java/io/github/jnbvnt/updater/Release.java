@@ -31,7 +31,7 @@ final class Release {
         return best;
     }
 
-    /** The same rule as versionCode in gradle/widget-app.gradle. -1 if the text is not a version. */
+    /** The same rule as versionCode in app/build.gradle. -1 if the text is not a version. */
     static long code(String version) {
         if (!version.matches("\\d{1,4}\\.\\d{1,3}\\.\\d{1,3}")) return -1;
         String[] p = version.split("\\.");

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:fitsSystemWindows="true" android:background="@color/ground">
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="20dp">
+<TextView style="@style/Label" android:text="MES ACTIONS" />
+<EditText android:id="@+id/in_name" style="@style/Field" android:hint="Nom, code ou ISIN" android:inputType="textCapWords|textNoSuggestions" android:imeOptions="actionNext" /><ImageView android:layout_width="match_parent" android:layout_height="2dp" android:background="@drawable/dotted" android:importantForAccessibility="no" />
+<EditText android:id="@+id/in_count" style="@style/Field" android:hint="Nombre" android:inputType="numberDecimal" android:digits="0123456789.," android:imeOptions="actionNext" /><ImageView android:layout_width="match_parent" android:layout_height="2dp" android:background="@drawable/dotted" android:importantForAccessibility="no" />
+<EditText android:id="@+id/in_pru" style="@style/Field" android:hint="PRU, dans la devise de cotation" android:inputType="numberDecimal" android:digits="0123456789.," android:imeOptions="actionDone" /><ImageView android:layout_width="match_parent" android:layout_height="2dp" android:background="@drawable/dotted" android:importantForAccessibility="no" />
+<TextView android:id="@+id/save" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:gravity="center" android:background="@color/ink" android:textColor="@color/ground" android:fontFamily="monospace" android:textSize="15sp" android:text="AJOUTER" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+<TextView android:id="@+id/status" style="@style/Soft" android:layout_width="0dp" android:layout_weight="1" android:maxLines="2" />
+<TextView android:id="@+id/undo" style="@style/Value" android:padding="12dp" android:text="ANNULER" android:visibility="gone" />
+</LinearLayout>
+<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><LinearLayout android:id="@+id/shares" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="24dp" /></ScrollView>
+</LinearLayout>
+</LinearLayout>

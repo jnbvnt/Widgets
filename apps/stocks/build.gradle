@@ -1,7 +1,0 @@
-plugins { id "com.android.application" }
-apply from: rootProject.file("gradle/widget-app.gradle")
-
-android {
-    namespace "io.github.jnbvnt.stocks"
-    defaultConfig { applicationId "io.github.jnbvnt.stocks" }
-}

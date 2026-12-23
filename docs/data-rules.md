@@ -11,12 +11,12 @@ These rules apply to all the files in this repository. They also apply to the co
 - Passwords, tokens and signing keys
 - Screenshots that show personal data
 
-## Rules for an app
+## Rules for a widget
 
-1. Start each new app with no user data.
+1. Start each new widget with no user data.
 2. Get the user data only from the user, on the phone.
 3. Keep the user data only on the phone.
-4. Set `android:allowBackup` to `false`.
+4. Keep `android:allowBackup` set to `false` in the app.
 5. Send only the data that a service must have to give an answer.
 6. Do not write user data in the system log.
 

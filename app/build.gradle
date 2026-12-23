@@ -1,0 +1,42 @@
+plugins { id "com.android.application" }
+
+def version = file("version.txt").text.trim()
+def part = version =~ /^(\d+)\.(\d{1,3})\.(\d{1,3})$/
+if (!part.matches()) throw new GradleException("app/version.txt must contain a version such as 1.2.0")
+
+// The release workflow gives the key by the environment. The key is never in the repository.
+def keyFile = System.getenv("SIGNING_FILE")
+
+android {
+    namespace "io.github.jnbvnt.hub"
+    compileSdk 34
+    defaultConfig {
+        // The name of the first version. Do not change it: Android would install a different app, without the user data
+        applicationId "io.github.jnbvnt.stocks"
+        minSdk 31
+        targetSdk 34
+        versionName version
+        versionCode part.group(1).toInteger() * 1000000 + part.group(2).toInteger() * 1000 + part.group(3).toInteger()
+    }
+    signingConfigs {
+        if (keyFile) upload {
+            storeFile file(keyFile)
+            storePassword System.getenv("SIGNING_PASSWORD")
+            keyAlias "widgets"
+            keyPassword System.getenv("SIGNING_PASSWORD")
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix ".debug" }
+        release { minifyEnabled false; signingConfig keyFile ? signingConfigs.upload : null }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation project(":ui")
+    implementation project(":updater")
+    // Each module in widgets/ is in the app
+    rootProject.childProjects["widgets"].childProjects.values().each { implementation project(it.path) }
+}
