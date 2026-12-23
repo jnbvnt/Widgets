@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#F2F2F2</color>
+    <color name="ink">#0A0A0A</color>
+    <color name="soft">#666666</color>
+    <color name="text">#444444</color>
+    <color name="line">#A8A8A8</color>
+    <color name="bar">#111111</color>
+    <color name="up">#147243</color>
+    <color name="down">#C92A1E</color>
+    <bool name="day">true</bool>
+</resources>

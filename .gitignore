@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+# Keys and secrets are never in the repository
+*.jks
+*.keystore
+*.p12
+*.pem
+.env*
+signing*
+# Built apps are in the Releases
+*.apk

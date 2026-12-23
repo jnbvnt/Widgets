@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_ready">Mettre à jour vers la version %1$s</string>
+    <string name="updater_loading">Téléchargement…</string>
+    <string name="updater_confirm">Confirme l\'installation dans la fenêtre Android</string>
+    <string name="updater_failed">Mise à jour impossible. Toucher pour réessayer</string>
+</resources>

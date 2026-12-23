@@ -1,0 +1,23 @@
+package io.github.jnbvnt.stocks;
+
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.Context;
+import android.content.Intent;
+
+public class PortfolioWidget extends AppWidgetProvider {
+    @Override public void onReceive(Context c, Intent i) {
+        if (Widgets.UNIT.equals(i.getAction())) {
+            Store.edit(c, s -> s.put("view", (s.optInt("view") + 1) % 3));
+            Widgets.drawAll(c);
+        } else if (Widgets.REFRESH.equals(i.getAction())) {
+            RefreshJob.now(c, this instanceof NewsWidget);
+        } else super.onReceive(c, i);
+    }
+
+    @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+        Widgets.drawAll(c);
+        RefreshJob.plan(c);
+        if (System.currentTimeMillis() - Store.read(c).optLong("at") > 10 * 60000L) RefreshJob.now(c, false);
+    }
+}

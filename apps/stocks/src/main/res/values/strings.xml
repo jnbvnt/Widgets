@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mes actions</string>
+    <string name="news_name">Actus actions</string>
+    <string name="portfolio_about">Gains et pertes depuis le PRU, action par action</string>
+    <string name="news_about">Les dernières actus de tes actions</string>
+</resources>

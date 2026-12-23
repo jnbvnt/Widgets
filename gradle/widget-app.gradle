@@ -1,0 +1,36 @@
+// Shared settings of all the apps in apps/. An app only gives its namespace and its applicationId.
+def version = file("version.txt").text.trim()
+def part = version =~ /^(\d+)\.(\d{1,3})\.(\d{1,3})$/
+if (!part.matches()) throw new GradleException("${project.path}: version.txt must contain a version such as 1.2.0")
+
+// The release workflow gives the key by the environment. The key is never in the repository.
+def keyFile = System.getenv("SIGNING_FILE")
+
+android {
+    compileSdk 34
+    defaultConfig {
+        minSdk 31
+        targetSdk 34
+        versionName version
+        versionCode part.group(1).toInteger() * 1000000 + part.group(2).toInteger() * 1000 + part.group(3).toInteger()
+    }
+    signingConfigs {
+        if (keyFile) upload {
+            storeFile file(keyFile)
+            storePassword System.getenv("SIGNING_PASSWORD")
+            keyAlias "widgets"
+            keyPassword System.getenv("SIGNING_PASSWORD")
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix ".debug" }
+        release { minifyEnabled false; signingConfig keyFile ? signingConfigs.upload : null }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation project(":updater")
+    testImplementation "junit:junit:4.13.2"
+}
