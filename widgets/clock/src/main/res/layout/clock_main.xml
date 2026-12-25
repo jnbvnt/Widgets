@@ -12,7 +12,7 @@
 <TextView style="@style/Label" android:layout_marginTop="24dp" android:text="MÉTÉO" />
 <TextView android:id="@+id/clock_status" style="@style/Soft" />
 <TextView style="@style/Label" android:layout_marginTop="24dp" android:text="COULEURS" />
-<TextView android:id="@+id/clock_hint" style="@style/Soft" android:text="Ajoute le widget sur l'écran d'accueil, puis choisis sa couleur ici." />
+<TextView android:id="@+id/clock_hint" style="@style/Soft" android:text="Ajoute le widget sur l\'écran d\'accueil, puis choisis sa couleur ici." />
 <LinearLayout android:id="@+id/clock_colors" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 </LinearLayout>
 </ScrollView>
