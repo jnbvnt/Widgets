@@ -42,7 +42,7 @@ public final class ClockActivity extends Activity {
         city = findViewById(R.id.clock_in_city);
         findViewById(R.id.clock_gps).setOnClickListener(v -> ask());
         city.setOnEditorActionListener((v, id, e) -> { if (id == EditorInfo.IME_ACTION_SEARCH) { search(); return true; } return false; });
-        ((Switch) findViewById(R.id.clock_switch)).setOnCheckedChangeListener((b, on) -> {
+        ((Switch) findViewById(R.id.clock_switch)).setOnCheckedChangeListener((sw, on) -> {
             Store.edit(this, s -> s.put("clear", on));
             Clock.drawAll(this);
         });
