@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import io.github.jnbvnt.ui.Ink;
 
 public class PortfolioWidget extends AppWidgetProvider {
     @Override public void onReceive(Context c, Intent i) {
@@ -26,5 +27,9 @@ public class PortfolioWidget extends AppWidgetProvider {
         Widgets.drawAll(c);
         RefreshJob.plan(c);
         if (System.currentTimeMillis() - Store.read(c).optLong("at") > 10 * 60000L) RefreshJob.now(c, false);
+    }
+
+    @Override public void onDeleted(Context c, int[] ids) {
+        for (int id : ids) Ink.clear(c, id);   // forget the color of the instances that are gone
     }
 }

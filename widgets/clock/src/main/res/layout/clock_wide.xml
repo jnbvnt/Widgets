@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg" android:padding="18dp">
+<ImageView android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="Heure" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+<TextView android:id="@+id/clock_date" style="@style/Value" android:textSize="15sp" />
+<TextView android:id="@+id/clock_state" style="@style/Soft" />
+<TextView android:id="@+id/clock_place" style="@style/Soft" />
+<TextView android:id="@+id/clock_range" style="@style/Soft" android:visibility="gone" />
+</LinearLayout>
+<ImageView android:id="@+id/clock_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/clock_cloud" android:importantForAccessibility="no" />
+<ImageView android:id="@+id/clock_temp" android:layout_width="56dp" android:layout_height="16dp" android:layout_marginStart="12dp" android:scaleType="fitStart" android:importantForAccessibility="no" />
+</LinearLayout>
+</LinearLayout>

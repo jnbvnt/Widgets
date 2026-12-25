@@ -11,6 +11,7 @@ This repository contains one Android app. The app contains many widgets. The rep
 | Widget | Module | Function |
 |---|---|---|
 | Mes actions | `widgets/stocks` | Shows the gains and losses of the shares |
+| Clock | `widgets/clock` | Shows the time and the weather of the day |
 | Actus actions | `widgets/stocks` | Shows the news about all the shares, or about the share that you select |
 
 ## Contents
@@ -19,7 +20,7 @@ This repository contains one Android app. The app contains many widgets. The rep
 |---|---|
 | `app/` | The app: the list of widgets and the version number |
 | `widgets/` | One module for each widget or group of widgets |
-| `ui/` | The shared colors, text styles and icons |
+| `ui/` | The shared colors, the color picker, the text styles and the icons |
 | `updater/` | The library that finds and installs updates |
 | `scripts/release.sh` | The script that releases a new version |
 | `.github/workflows/` | The automatic checks and releases |
