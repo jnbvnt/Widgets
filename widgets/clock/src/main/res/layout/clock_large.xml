@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:background="@drawable/bg" android:padding="24dp">
-<ImageView android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:contentDescription="Heure" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<ImageView android:id="@+id/clock_time" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" android:scaleType="fitCenter" android:contentDescription="Heure" />
+</FrameLayout>
 <TextView android:id="@+id/clock_date" style="@style/Value" android:textSize="18sp" android:layout_marginTop="10dp" />
-<ImageView android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginTop="12dp" android:background="@drawable/dotted" android:importantForAccessibility="no" />
+<ImageView android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginTop="14dp" android:background="@drawable/dotted" android:importantForAccessibility="no" />
 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:gravity="center_vertical">
-<ImageView android:id="@+id/clock_icon" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/clock_cloud" android:importantForAccessibility="no" />
-<ImageView android:id="@+id/clock_temp" android:layout_width="64dp" android:layout_height="18dp" android:layout_marginStart="12dp" android:scaleType="fitStart" android:importantForAccessibility="no" />
+<ImageView android:id="@+id/clock_icon" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/clock_cloud" android:importantForAccessibility="no" />
+<ImageView android:id="@+id/clock_temp" android:layout_width="56dp" android:layout_height="16dp" android:layout_marginStart="12dp" android:scaleType="fitStart" android:importantForAccessibility="no" />
 </LinearLayout>
 <TextView android:id="@+id/clock_state" style="@style/Soft" android:layout_marginTop="8dp" />
 <TextView android:id="@+id/clock_range" style="@style/Soft" android:layout_marginTop="2dp" />
