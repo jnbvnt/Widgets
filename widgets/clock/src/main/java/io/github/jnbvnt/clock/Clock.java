@@ -40,6 +40,8 @@ final class Clock {
 
     private static RemoteViews view(Context c, JSONObject s, int user, LocalDateTime now, int layout, Bitmap time, Bitmap temp, boolean ok) {
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+        // The user can remove the background: the widget then merges with the wallpaper
+        v.setInt(android.R.id.background, "setBackgroundResource", s.optBoolean("clear") ? 0 : R.drawable.bg);
         v.setImageViewBitmap(R.id.clock_time, time);
         Ink.tint(v, R.id.clock_time, user, R.color.ink);
         v.setContentDescription(R.id.clock_time, now.format(TIME));
