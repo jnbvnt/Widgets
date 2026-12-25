@@ -31,11 +31,14 @@ final class Led {
         return out;
     }
 
-    /** White: the widget tints it, to follow the light or the dark mode, or the color of the user. */
+    /**
+     * White: the widget tints it, to follow the light or the dark mode, or the color of the user.
+     * A cell of 24 gives a sharp image at the size of the wide widget. The system scales the bitmap.
+     */
     static Bitmap draw(String text) {
         String[] rows = rows(text);
         if (rows == null || rows[0].isEmpty()) return null;
-        int cell = 18;
+        int cell = 24;
         Bitmap b = Bitmap.createBitmap(rows[0].length() * cell, 7 * cell, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
