@@ -2,7 +2,9 @@ package io.github.jnbvnt.stocks;
 
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -10,6 +12,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import io.github.jnbvnt.ui.ColorPicker;
+import io.github.jnbvnt.ui.Ink;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -17,13 +21,13 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** The list of shares: add, correct, remove. */
+/** The list of shares: add, correct, remove. And the color of each widget on the home screen. */
 public final class StocksActivity extends Activity {
     private static final int MOST = 40;
     private static final ExecutorService WORK = Executors.newSingleThreadExecutor();
     private EditText name, count, pru;
     private TextView save, status, undo;
-    private LinearLayout shares;
+    private LinearLayout shares, colors;
     private long editing = -1;   // the share being corrected
     private JSONObject gone;     // the last share removed
 
@@ -40,13 +44,14 @@ public final class StocksActivity extends Activity {
         status = findViewById(R.id.status);
         undo = findViewById(R.id.undo);
         shares = findViewById(R.id.shares);
+        colors = findViewById(R.id.colors);
         save.setOnClickListener(v -> save());
         undo.setOnClickListener(v -> undo());
         pru.setOnEditorActionListener((v, id, e) -> { if (id == EditorInfo.IME_ACTION_DONE) { save(); return true; } return false; });
         RefreshJob.plan(this);
     }
 
-    @Override protected void onResume() { super.onResume(); show(); }
+    @Override protected void onResume() { super.onResume(); show(); colors(); }
 
     private void save() {
         String q = name.getText().toString().trim();
@@ -124,6 +129,44 @@ public final class StocksActivity extends Activity {
             x.setOnClickListener(v -> remove(i));
             shares.addView(row);
         }
+    }
+
+    // ---- The colors of the widgets
+
+    /** One row for each instance on the home screen: the user chooses its color. */
+    private void colors() {
+        colors.removeAllViews();
+        findViewById(R.id.colors_hint).setVisibility(View.GONE);
+        AppWidgetManager m = AppWidgetManager.getInstance(this);
+        rows(colors, m, PortfolioWidget.class, getString(R.string.stocks_portfolio_name));
+        rows(colors, m, NewsWidget.class, getString(R.string.stocks_news_name));
+    }
+
+    private void rows(LinearLayout box, AppWidgetManager m, Class<?> widget, String name) {
+        for (int id : m.getAppWidgetIds(new ComponentName(this, widget))) {
+            View row = getLayoutInflater().inflate(R.layout.stocks_row_color, box, false);
+            int chosen = Ink.read(this, id);
+            ((TextView) row.findViewById(R.id.name)).setText(name);
+            ((TextView) row.findViewById(R.id.state)).setText(chosen == Ink.SYSTEM ? "Système" : String.format("#%06X", chosen & 0xFFFFFF));
+            paint(row.findViewById(R.id.dot), chosen);
+            row.setOnClickListener(v -> ColorPicker.show(this, Ink.read(this, id), color -> {
+                Ink.write(this, id, color);
+                Widgets.drawAll(this);
+                colors();
+            }));
+            box.addView(row);
+        }
+    }
+
+    /** An empty circle for the system color, a full circle for the color of the user. */
+    private void paint(View dot, int color) {
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        if (color == Ink.SYSTEM) {
+            d.setColor(getColor(R.color.ground));
+            d.setStroke(Math.round(2 * getResources().getDisplayMetrics().density), getColor(R.color.line));
+        } else d.setColor(color);
+        dot.setBackground(d);
     }
 
     private void correct(JSONObject i) {

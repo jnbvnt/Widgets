@@ -9,13 +9,14 @@ import android.graphics.Bitmap;
 import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
+import io.github.jnbvnt.ui.Ink;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Draws the two widgets. */
+/** Draws the two widgets, each instance with the color that the user chose. */
 final class Widgets {
     static final String UNIT = "io.github.jnbvnt.stocks.UNIT", REFRESH = "io.github.jnbvnt.stocks.REFRESH",
         FILTER = "io.github.jnbvnt.stocks.FILTER", CHOOSE = "io.github.jnbvnt.stocks.CHOOSE";
@@ -27,14 +28,14 @@ final class Widgets {
     static void drawAll(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         JSONObject s = Store.read(c);
-        int[] a = m.getAppWidgetIds(new ComponentName(c, PortfolioWidget.class)), b = m.getAppWidgetIds(new ComponentName(c, NewsWidget.class));
-        if (a.length > 0) m.updateAppWidget(a, portfolio(c, s));
-        if (b.length > 0) m.updateAppWidget(b, news(c, s));
+        // Each instance can have its own color, so the drawing is per instance
+        for (int id : m.getAppWidgetIds(new ComponentName(c, PortfolioWidget.class))) m.updateAppWidget(id, portfolio(c, s, Ink.read(c, id)));
+        for (int id : m.getAppWidgetIds(new ComponentName(c, NewsWidget.class))) m.updateAppWidget(id, news(c, s, Ink.read(c, id)));
     }
 
     // ---- Portfolio
 
-    private static RemoteViews portfolio(Context c, JSONObject s) {
+    private static RemoteViews portfolio(Context c, JSONObject s, int user) {
         List<Row> rows = new ArrayList<>();
         JSONArray items = s.optJSONArray("items");
         JSONObject fx = s.optJSONObject("fx");
@@ -54,12 +55,12 @@ final class Widgets {
         }
         rows.sort((x, y) -> Double.compare(y.value, x.value));
         return new RemoteViews(Map.of(
-            new SizeF(110, 100), portfolio(c, s, rows, R.layout.stocks_portfolio_small, true),
-            new SizeF(250, 100), portfolio(c, s, rows, R.layout.stocks_portfolio_wide, false),
-            new SizeF(250, 270), portfolio(c, s, rows, R.layout.stocks_portfolio_large, false)));
+            new SizeF(110, 100), portfolio(c, s, rows, R.layout.stocks_portfolio_small, true, user),
+            new SizeF(250, 100), portfolio(c, s, rows, R.layout.stocks_portfolio_wide, false, user),
+            new SizeF(250, 270), portfolio(c, s, rows, R.layout.stocks_portfolio_large, false, user)));
     }
 
-    private static RemoteViews portfolio(Context c, JSONObject s, List<Row> rows, int layout, boolean small) {
+    private static RemoteViews portfolio(Context c, JSONObject s, List<Row> rows, int layout, boolean small, int user) {
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         int view = s.optInt("view");   // 0: percent, 1: euros, 2: price
         boolean large = layout == R.layout.stocks_portfolio_large;
@@ -75,11 +76,12 @@ final class Widgets {
         int color = ready ? tone(pct) : R.color.ink;
         if (dots != null) {
             v.setImageViewBitmap(R.id.hero, dots);
-            v.setColor(R.id.hero, "setColorFilter", color);
+            if (user == Ink.SYSTEM) v.setColor(R.id.hero, "setColorFilter", color);
+            else v.setInt(R.id.hero, "setColorFilter", user);   // the color of the user replaces the green and the red
             v.setContentDescription(R.id.hero, big);
         } else {
-            v.setTextViewText(R.id.hero_text, big);
-            v.setColor(R.id.hero_text, "setTextColor", color);
+            if (user == Ink.SYSTEM) v.setColor(R.id.hero_text, "setTextColor", color);
+            else v.setTextColor(R.id.hero_text, user);
         }
         String age = "";
         long hours = (System.currentTimeMillis() - s.optLong("at")) / 3600000L;
@@ -88,9 +90,13 @@ final class Widgets {
         v.setColor(R.id.fact, "setTextColor", ready ? tone(pct) : R.color.soft);
         v.setViewVisibility(R.id.swap, ready ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.title, view == 2 && ready ? (large ? "COURS ACTUELS" : "COURS") : large ? "MES ACTIONS" : "ACTIONS");
+        if (user != Ink.SYSTEM) v.setTextColor(R.id.title, user);
         v.setOnClickPendingIntent(R.id.swap, tell(c, PortfolioWidget.class, UNIT));
         v.setOnClickPendingIntent(R.id.refresh, tell(c, PortfolioWidget.class, REFRESH));
         v.setOnClickPendingIntent(R.id.add, screen(c));
+        Ink.tint(v, R.id.swap, user, R.color.ink);
+        Ink.tint(v, R.id.refresh, user, R.color.ink);
+        Ink.tint(v, R.id.add, user, R.color.ink);
 
         v.setViewVisibility(R.id.empty, rows.isEmpty() ? View.VISIBLE : View.GONE);
         v.setTextViewText(R.id.empty, "Touche + pour saisir tes actions");
@@ -134,12 +140,12 @@ final class Widgets {
 
     // ---- News
 
-    private static RemoteViews news(Context c, JSONObject s) {
-        return new RemoteViews(Map.of(new SizeF(110, 100), news(c, s, false), new SizeF(250, 100), news(c, s, true)));
+    private static RemoteViews news(Context c, JSONObject s, int user) {
+        return new RemoteViews(Map.of(new SizeF(110, 100), news(c, s, user, false), new SizeF(250, 100), news(c, s, user, true)));
     }
 
     /** The title is the filter: it names the share that shows, and a tap opens the list of shares. */
-    private static RemoteViews news(Context c, JSONObject s, boolean wide) {
+    private static RemoteViews news(Context c, JSONObject s, int user, boolean wide) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.stocks_news);
         List<String> shares = Store.newsShares(s);
         String only = Store.newsOnly(s);
@@ -148,9 +154,12 @@ final class Widgets {
         v.setTextViewCompoundDrawablesRelative(R.id.title, 0, 0, market ? 0 : open ? R.drawable.caret_up : R.drawable.caret_down, 0);
         v.setContentDescription(R.id.title, market ? Store.MARKET : (only.isEmpty() ? ALL : only) + (open ? ", fermer la liste" : ", choisir une action"));
         if (!market) v.setOnClickPendingIntent(R.id.title, tell(c, NewsWidget.class, FILTER));
+        if (user != Ink.SYSTEM) v.setTextColor(R.id.title, user);
         v.setViewVisibility(R.id.refresh, wide ? View.VISIBLE : View.GONE);
         v.setOnClickPendingIntent(R.id.refresh, tell(c, NewsWidget.class, REFRESH));
         v.setOnClickPendingIntent(R.id.add, screen(c));
+        Ink.tint(v, R.id.refresh, user, R.color.ink);
+        Ink.tint(v, R.id.add, user, R.color.ink);
 
         List<JSONObject> all = new ArrayList<>();
         JSONArray saved = s.optJSONArray("news");

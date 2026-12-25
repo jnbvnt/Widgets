@@ -10,6 +10,11 @@
 <TextView android:id="@+id/status" style="@style/Soft" android:layout_width="0dp" android:layout_weight="1" android:maxLines="2" />
 <TextView android:id="@+id/undo" style="@style/Value" android:padding="12dp" android:text="ANNULER" android:visibility="gone" />
 </LinearLayout>
-<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><LinearLayout android:id="@+id/shares" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="24dp" /></ScrollView>
+<ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="24dp">
+<LinearLayout android:id="@+id/shares" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+<TextView style="@style/Label" android:text="COULEURS" android:layout_marginTop="16dp" />
+<TextView android:id="@+id/colors_hint" style="@style/Soft" android:text="Ajoute un widget sur l'écran d'accueil, puis choisis sa couleur ici." />
+<LinearLayout android:id="@+id/colors" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+</LinearLayout></ScrollView>
 </LinearLayout>
 </LinearLayout>
