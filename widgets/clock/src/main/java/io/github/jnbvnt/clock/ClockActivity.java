@@ -52,7 +52,7 @@ public final class ClockActivity extends Activity {
         ((TextView) findViewById(R.id.clock_gps)).setText("Position du téléphone" + (Where.allowed(this) ? " · activée" : " · permission refusée"));
         boolean ok = !s.optBoolean("failed") && s.has("temp");
         status.setText(ok
-            ? temp(s.optDouble("temp")) + " · " + Weather.label(s.optInt("code")) + (s.optString("place").isEmpty() ? "" : " · " + s.optString("place"))
+            ? Clock.temp(s.optDouble("temp")) + " · " + Weather.label(s.optInt("code")) + (s.optString("place").isEmpty() ? "" : " · " + s.optString("place"))
             : s.optBoolean("failed") ? "Météo : pas de réseau." : "Météo à venir.");
         colors.removeAllViews();
         findViewById(R.id.clock_hint).setVisibility(View.GONE);
