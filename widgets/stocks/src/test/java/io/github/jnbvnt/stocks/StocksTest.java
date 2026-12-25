@@ -14,7 +14,7 @@ public class StocksTest {
         return "<item><title>" + title + " - Journal</title><link>https://news.google.com/rss/articles/x</link><pubDate>" + day + " Jan 2030 08:00:00 GMT</pubDate><source url=\"https://example.com\">Journal</source></item>";
     }
 
-    private static List<Feed.Item> read(String... items) { return Feed.read("<rss><channel>" + String.join("", items) + "</channel></rss>", "Acme", NOW); }
+    private static List<Feed.Item> read(String... items) { return Feed.read("<rss><channel>" + String.join("", items) + "</channel></rss>", "Acme", NOW, 2); }
 
     @Test public void readsNumbers() {
         assertEquals(125.5, Fmt.parse("125,50"), 0);
@@ -39,6 +39,15 @@ public class StocksTest {
         assertEquals("Acme d\u00E9croche un contrat & recrute", n.title);
         assertEquals("Journal", n.source);
         assertEquals("Contrat", n.kind);
+    }
+
+    @Test public void keepsTheBestItemsUpToTheLimit() {
+        List<Feed.Item> all = read(
+            item("Acme ouvre un bureau", "Thu, 10"),
+            item("Acme signe un contrat important", "Wed, 09"),
+            item("Acme relance son dividende annuel", "Tue, 08"));
+        assertEquals(2, all.size());
+        assertEquals("Contrat", all.get(0).kind);
     }
 
     @Test public void dropsOldForeignAndDoubleItems() {

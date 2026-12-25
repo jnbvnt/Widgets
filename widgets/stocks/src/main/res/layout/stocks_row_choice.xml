@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/row" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<ImageView android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/line" android:importantForAccessibility="no" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="47dp" android:gravity="center_vertical">
+<TextView android:id="@+id/name" style="@style/Name" android:layout_width="0dp" android:layout_weight="1" android:layout_marginEnd="8dp" />
+<ImageView android:id="@+id/mark" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/check" android:contentDescription="Choisie" />
+<TextView android:id="@+id/aside" style="@style/Soft" android:minWidth="28dp" android:gravity="end" />
+</LinearLayout>
+</LinearLayout>

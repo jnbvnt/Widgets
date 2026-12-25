@@ -62,18 +62,14 @@ final class Refresher {
     }
 
     private static void news(Context c) {
-        JSONArray items = Store.read(c).optJSONArray("items");
         long now = System.currentTimeMillis();
-        List<String> shares = new ArrayList<>();
-        for (int i = 0; i < items.length() && shares.size() < 15; i++) {
-            String name = Store.label(items.optJSONObject(i)).replaceFirst("(?i)\\s+(s\\.?a\\.?|se|n\\.?v\\.?|inc\\.?|corp\\.?|plc)$", "");
-            if (!shares.contains(name)) shares.add(name);
-        }
-        if (shares.isEmpty()) shares.add("CAC 40");   // no shares yet: market news
+        List<String> shares = Store.newsShares(Store.read(c));
+        if (shares.isEmpty()) shares.add(Store.MARKET);   // no shares yet: market news
+        int most = Math.max(3, Math.min(10, 60 / shares.size()));
         List<Feed.Item> all = new ArrayList<>();
         int good = 0;
         for (String share : shares) {
-            try { all.addAll(Net.news(share, now)); good++; } catch (IOException e) { /* try again at the next refresh */ }
+            try { all.addAll(Net.news(share, now, most)); good++; } catch (IOException e) { /* try again at the next refresh */ }
         }
         boolean ok = good > 0;
         all.sort((a, b) -> Double.compare(b.score, a.score));
@@ -81,7 +77,7 @@ final class Refresher {
             s.put("newsFailed", !ok);
             if (!ok) return;
             JSONArray out = new JSONArray();
-            for (int i = 0; i < Math.min(25, all.size()); i++) {
+            for (int i = 0; i < Math.min(120, all.size()); i++) {
                 Feed.Item n = all.get(i);
                 out.put(new JSONObject().put("share", n.share).put("title", n.title).put("source", n.source).put("url", n.url).put("kind", n.kind).put("at", n.at));
             }

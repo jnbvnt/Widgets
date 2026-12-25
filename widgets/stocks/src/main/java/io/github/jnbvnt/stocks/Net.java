@@ -97,18 +97,18 @@ final class Net {
         return new String[] {sym, x.optString("shortname", x.optString("longname", sym))};
     }
 
-    static List<Feed.Item> news(String share, long now) throws IOException {
+    static List<Feed.Item> news(String share, long now, int most) throws IOException {
         try {
-            return feed("https://news.google.com/rss/search?q=" + enc("\"" + share + "\" (bourse OR action OR résultats OR contrat OR dividende OR acquisition) when:7d") + "&hl=fr&gl=FR&ceid=FR:fr", share, now);
+            return feed("https://news.google.com/rss/search?q=" + enc("\"" + share + "\" (bourse OR action OR résultats OR contrat OR dividende OR acquisition) when:7d") + "&hl=fr&gl=FR&ceid=FR:fr", share, now, most);
         } catch (IOException e) {
-            return feed("https://www.bing.com/news/search?q=" + enc("\"" + share + "\" bourse") + "&format=rss&setlang=fr&cc=FR", share, now);
+            return feed("https://www.bing.com/news/search?q=" + enc("\"" + share + "\" bourse") + "&format=rss&setlang=fr&cc=FR", share, now, most);
         }
     }
 
-    private static List<Feed.Item> feed(String url, String share, long now) throws IOException {
+    private static List<Feed.Item> feed(String url, String share, long now, int most) throws IOException {
         String xml = get(url);
         if (!Feed.isFeed(xml)) throw new IOException("not a feed");
-        return Feed.read(xml, share, now);
+        return Feed.read(xml, share, now, most);
     }
 
     private Net() {}

@@ -11,7 +11,7 @@ This repository contains one Android app. The app contains many widgets. The rep
 | Widget | Module | Function |
 |---|---|---|
 | Mes actions | `widgets/stocks` | Shows the gains and losses of the shares |
-| Actus actions | `widgets/stocks` | Shows the news about the shares |
+| Actus actions | `widgets/stocks` | Shows the news about all the shares, or about the share that you select |
 
 ## Contents
 

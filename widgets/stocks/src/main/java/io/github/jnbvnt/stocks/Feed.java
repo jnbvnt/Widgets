@@ -70,7 +70,7 @@ final class Feed {
 
     static boolean isFeed(String xml) { return Pattern.compile("<rss|<channel", Pattern.CASE_INSENSITIVE).matcher(xml).find(); }
 
-    static List<Item> read(String xml, String share, long now) {
+    static List<Item> read(String xml, String share, long now, int most) {
         String[] raw = xml.split("(?i)<item>");
         String key = flat(share);
         List<Set<String>> seen = new ArrayList<>();
@@ -98,7 +98,7 @@ final class Feed {
             out.add(n);
         }
         out.sort((a, b) -> Double.compare(b.score, a.score));
-        if (out.size() > 5) out = new ArrayList<>(out.subList(0, 5));
+        if (out.size() > most) out = new ArrayList<>(out.subList(0, most));
         for (int i = 0; i < out.size(); i++) out.get(i).score -= 0.4 * i;   // prevents ten headlines in a row about the same share
         return out;
     }

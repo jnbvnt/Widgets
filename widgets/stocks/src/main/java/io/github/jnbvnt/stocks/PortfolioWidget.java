@@ -10,6 +10,13 @@ public class PortfolioWidget extends AppWidgetProvider {
         if (Widgets.UNIT.equals(i.getAction())) {
             Store.edit(c, s -> s.put("view", (s.optInt("view") + 1) % 3));
             Widgets.drawAll(c);
+        } else if (Widgets.FILTER.equals(i.getAction())) {
+            Store.edit(c, s -> s.put("newsOpen", !s.optBoolean("newsOpen")));
+            Widgets.drawAll(c);
+        } else if (Widgets.CHOOSE.equals(i.getAction())) {
+            String share = i.getStringExtra("share");
+            Store.edit(c, s -> s.put("newsOnly", share == null ? "" : share).put("newsOpen", false));
+            Widgets.drawAll(c);
         } else if (Widgets.REFRESH.equals(i.getAction())) {
             RefreshJob.now(c, this instanceof NewsWidget);
         } else super.onReceive(c, i);

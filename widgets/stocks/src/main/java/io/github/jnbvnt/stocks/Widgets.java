@@ -17,7 +17,10 @@ import org.json.JSONObject;
 
 /** Draws the two widgets. */
 final class Widgets {
-    static final String UNIT = "io.github.jnbvnt.stocks.UNIT", REFRESH = "io.github.jnbvnt.stocks.REFRESH";
+    static final String UNIT = "io.github.jnbvnt.stocks.UNIT", REFRESH = "io.github.jnbvnt.stocks.REFRESH",
+        FILTER = "io.github.jnbvnt.stocks.FILTER", CHOOSE = "io.github.jnbvnt.stocks.CHOOSE";
+
+    private static final String ALL = "Toutes";
 
     private static final class Row { JSONObject i; boolean ok; double pct, cost, value, was; }
 
@@ -135,31 +138,63 @@ final class Widgets {
         return new RemoteViews(Map.of(new SizeF(110, 100), news(c, s, false), new SizeF(250, 100), news(c, s, true)));
     }
 
+    /** The title is the filter: it names the share that shows, and a tap opens the list of shares. */
     private static RemoteViews news(Context c, JSONObject s, boolean wide) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.stocks_news);
-        JSONArray all = s.optJSONArray("news");
-        boolean market = s.optJSONArray("items").length() == 0;
-        int n = all.length();
-        v.setTextViewText(R.id.title, !wide ? "ACTUS" : market ? "MARCHÉ" : n == 0 ? "ACTUS" : n + (n > 1 ? " ACTUS" : " ACTU"));
+        List<String> shares = Store.newsShares(s);
+        String only = Store.newsOnly(s);
+        boolean market = shares.isEmpty(), open = !market && s.optBoolean("newsOpen");
+        v.setTextViewText(R.id.title, market ? Store.MARKET : only.isEmpty() ? ALL : only);
+        v.setTextViewCompoundDrawablesRelative(R.id.title, 0, 0, market ? 0 : open ? R.drawable.caret_up : R.drawable.caret_down, 0);
+        v.setContentDescription(R.id.title, market ? Store.MARKET : (only.isEmpty() ? ALL : only) + (open ? ", fermer la liste" : ", choisir une action"));
+        if (!market) v.setOnClickPendingIntent(R.id.title, tell(c, NewsWidget.class, FILTER));
+        v.setViewVisibility(R.id.refresh, wide ? View.VISIBLE : View.GONE);
         v.setOnClickPendingIntent(R.id.refresh, tell(c, NewsWidget.class, REFRESH));
         v.setOnClickPendingIntent(R.id.add, screen(c));
-        v.setViewVisibility(R.id.empty, n == 0 ? View.VISIBLE : View.GONE);
-        v.setTextViewText(R.id.empty, s.optBoolean("newsFailed") ? "Pas de réseau" : s.has("newsAt") ? "Rien de neuf cette semaine" : "Chargement");
-        RemoteViews.RemoteCollectionItems.Builder list = new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(1);
-        for (int k = 0; k < n; k++) {
-            JSONObject i = all.optJSONObject(k);
-            RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.stocks_row_news);
-            StringBuilder meta = new StringBuilder();
-            if (wide) for (String part : new String[] {i.optString("kind"), i.optString("source")}) if (!part.isEmpty()) meta.append(part).append(" · ");
-            r.setTextViewText(R.id.name, i.optString("share"));
-            r.setTextViewText(R.id.meta, meta.append(age(i.optLong("at"))));
-            r.setTextViewText(R.id.text, i.optString("title"));
-            r.setOnClickFillInIntent(R.id.row, new Intent().putExtra("url", i.optString("url")));
-            list.addItem(k, r);
+
+        List<JSONObject> all = new ArrayList<>();
+        JSONArray saved = s.optJSONArray("news");
+        for (int k = 0; k < saved.length(); k++) if (only.isEmpty() || only.equals(saved.optJSONObject(k).optString("share"))) all.add(saved.optJSONObject(k));
+        if (!only.isEmpty()) all.sort((x, y) -> Long.compare(y.optLong("at"), x.optLong("at")));   // one share: the newest first
+
+        RemoteViews.RemoteCollectionItems.Builder list = new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(3);
+        if (open) {
+            list.addItem(0, choice(c, "", only, saved.length(), wide));
+            for (int k = 0; k < shares.size(); k++) {
+                int n = 0;
+                for (int i = 0; i < saved.length(); i++) if (shares.get(k).equals(saved.optJSONObject(i).optString("share"))) n++;
+                list.addItem(k + 1, choice(c, shares.get(k), only, n, wide));
+            }
+        } else {
+            // A widget message has a size limit, so the list stops at 25 rows
+            for (int k = 0; k < Math.min(25, all.size()); k++) list.addItem(k, article(c, all.get(k), market || !only.isEmpty(), wide));
         }
         v.setRemoteAdapter(R.id.list, list.build());
-        v.setPendingIntentTemplate(R.id.list, open(c));
+        v.setPendingIntentTemplate(R.id.list, open ? choose(c) : open(c));
+        v.setViewVisibility(R.id.empty, !open && all.isEmpty() ? View.VISIBLE : View.GONE);
+        v.setTextViewText(R.id.empty, s.optBoolean("newsFailed") ? "Pas de réseau" : s.has("newsAt") ? "Rien de neuf cette semaine" : "Chargement");
         return v;
+    }
+
+    /** For one share, the headline is the main text, because the title of the widget gives the name. */
+    private static RemoteViews article(Context c, JSONObject i, boolean one, boolean wide) {
+        RemoteViews r = new RemoteViews(c.getPackageName(), one ? R.layout.stocks_row_headline : R.layout.stocks_row_news);
+        StringBuilder meta = new StringBuilder();
+        for (String part : new String[] {wide ? i.optString("kind") : "", one ? i.optString("source") : ""}) if (!part.isEmpty()) meta.append(part).append(" · ");
+        if (!one) r.setTextViewText(R.id.name, i.optString("share"));
+        r.setTextViewText(R.id.meta, meta.append(age(i.optLong("at"))));
+        r.setTextViewText(R.id.text, i.optString("title"));
+        r.setOnClickFillInIntent(R.id.row, new Intent().putExtra("url", i.optString("url")));
+        return r;
+    }
+
+    private static RemoteViews choice(Context c, String share, String only, int count, boolean wide) {
+        RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.stocks_row_choice);
+        r.setTextViewText(R.id.name, share.isEmpty() ? ALL : share);
+        r.setViewVisibility(R.id.mark, share.equals(only) ? View.VISIBLE : View.GONE);
+        r.setTextViewText(R.id.aside, wide ? String.valueOf(count) : "");
+        r.setOnClickFillInIntent(R.id.row, new Intent().putExtra("share", share));
+        return r;
     }
 
     private static String age(long at) {
@@ -180,6 +215,10 @@ final class Widgets {
     /** Mutable, because each row of the list adds its address. */
     private static PendingIntent open(Context c) {
         return PendingIntent.getActivity(c, 1, new Intent(c, OpenActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private static PendingIntent choose(Context c) {
+        return PendingIntent.getBroadcast(c, 2, new Intent(c, NewsWidget.class).setAction(CHOOSE), PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     private Widgets() {}
