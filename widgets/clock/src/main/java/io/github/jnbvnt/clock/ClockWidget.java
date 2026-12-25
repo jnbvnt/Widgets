@@ -30,13 +30,14 @@ public class ClockWidget extends AppWidgetProvider {
         for (int id : ids) Ink.clear(c, id);   // forget the color of the instances that are gone
     }
 
-    /** One alarm each minute. It does not wake the phone: the clock catches up when the screen is on. */
+    /** One alarm each minute, one second after the start of the minute. It does not wake the phone.
+     *  The alarm is also allowed to run while the device is idle: the time stays right, so it does not come late when the screen comes back on. */
     static void plan(Context c) {
         long at = System.currentTimeMillis() / 60000L * 60000L + 61000L;
         AlarmManager a = c.getSystemService(AlarmManager.class);
         PendingIntent pi = PendingIntent.getBroadcast(c, 0, new Intent(c, ClockWidget.class).setAction(TICK),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (a.canScheduleExactAlarms()) a.setExact(AlarmManager.RTC, at, pi);
-        else a.set(AlarmManager.RTC, at, pi);
+        if (a.canScheduleExactAlarms()) a.setExactAndAllowWhileIdle(AlarmManager.RTC, at, pi);
+        else a.setAndAllowWhileIdle(AlarmManager.RTC, at, pi);
     }
 }
