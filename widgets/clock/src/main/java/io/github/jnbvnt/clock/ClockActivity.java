@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.Switch;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import io.github.jnbvnt.ui.ColorPicker;
@@ -41,6 +42,10 @@ public final class ClockActivity extends Activity {
         city = findViewById(R.id.clock_in_city);
         findViewById(R.id.clock_gps).setOnClickListener(v -> ask());
         city.setOnEditorActionListener((v, id, e) -> { if (id == EditorInfo.IME_ACTION_SEARCH) { search(); return true; } return false; });
+        ((Switch) findViewById(R.id.clock_switch)).setOnCheckedChangeListener((b, on) -> {
+            Store.edit(this, s -> s.put("clear", on));
+            Clock.drawAll(this);
+        });
         WeatherJob.plan(this);
     }
 
@@ -50,6 +55,7 @@ public final class ClockActivity extends Activity {
     private void show() {
         JSONObject s = Store.read(this);
         ((TextView) findViewById(R.id.clock_gps)).setText("Position du téléphone" + (Where.allowed(this) ? " · activée" : " · permission refusée"));
+        ((Switch) findViewById(R.id.clock_switch)).setChecked(s.optBoolean("clear"));
         boolean ok = !s.optBoolean("failed") && s.has("temp");
         status.setText(ok
             ? Clock.temp(s.optDouble("temp")) + " · " + Weather.label(s.optInt("code")) + (s.optString("place").isEmpty() ? "" : " · " + s.optString("place"))

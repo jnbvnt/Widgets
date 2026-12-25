@@ -11,6 +11,11 @@
 <LinearLayout android:id="@+id/clock_places" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 <TextView style="@style/Label" android:layout_marginTop="24dp" android:text="MÉTÉO" />
 <TextView android:id="@+id/clock_status" style="@style/Soft" />
+<TextView style="@style/Label" android:layout_marginTop="24dp" android:text="AFFICHAGE" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+<TextView android:id="@+id/clock_clear" style="@style/Value" android:layout_width="0dp" android:layout_weight="1" android:text="Fond transparent" />
+<Switch android:id="@+id/clock_switch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="Fond transparent" />
+</LinearLayout>
 <TextView style="@style/Label" android:layout_marginTop="24dp" android:text="COULEURS" />
 <TextView android:id="@+id/clock_hint" style="@style/Soft" android:text="Ajoute le widget sur l\'écran d\'accueil, puis choisis sa couleur ici." />
 <LinearLayout android:id="@+id/clock_colors" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
